@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<!-- EL CUARTEL — app de foco anti-dispersión. Una batalla al día, no veinte.
+     Local-first, un solo archivo, sin cuenta, sin tracking: tus datos viven en tu navegador.
+     Open source (MIT). https://github.com/beto-llanos/el-cuartel -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Cuartel — una batalla al día, no veinte</title>
+<meta name="description" content="App de foco anti-dispersión: una sola batalla al día, un estacionamiento para los antojos, y una racha. Local-first, sin cuenta, sin tracking — tus datos viven en tu navegador.">
+<meta name="theme-color" content="#04060c">
+<style>
+  :root{
+    --bg:#04060c; --panel:rgba(13,17,27,.72); --border:rgba(255,255,255,.08);
+    --text:#e7e9ee; --muted:#8b91a3; --faint:#5b616f;
+    --cyan:#22d3ee; --magenta:#e879f9; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+    radial-gradient(1100px 700px at 50% -8%,rgba(34,211,238,.08),transparent 60%),
+    radial-gradient(800px 600px at 88% 110%,rgba(232,121,249,.06),transparent 60%)}
+  .wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:26px 22px 60px}
+  @keyframes breathe{0%,100%{transform:scale(1);opacity:.82}50%{transform:scale(1.06);opacity:1}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .core{width:40px;height:40px;border-radius:50%;flex:none;position:relative;
+    background:radial-gradient(circle,rgba(34,211,238,.92) 0%,rgba(34,211,238,.14) 55%,transparent 70%);animation:breathe 3.4s ease-in-out infinite}
+  .core::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(34,211,238,.32);border-top-color:rgba(232,121,249,.65);animation:spin 9s linear infinite}
+  .brand h1{font-size:19px;letter-spacing:6px;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .tag{font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--faint);margin-top:2px}
+  .meta{margin-left:auto;text-align:right;font-family:ui-monospace,Consolas,monospace}
+  #clock{font-size:12.5px;color:var(--muted)}
+  #racha{margin-top:4px;font-size:12.5px;color:var(--amber)}
+  #racha.zero{color:var(--faint)}
+
+  #voz{margin:18px 0 22px;padding:13px 18px;border:1px solid var(--border);border-radius:12px;background:rgba(232,121,249,.04);font-size:14.5px;line-height:1.5;animation:rise .4s ease}
+  #voz .who{display:block;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--magenta);margin-bottom:5px}
+
+  .batalla{border:1px solid var(--border);border-radius:18px;padding:30px 28px;background:linear-gradient(180deg,rgba(34,211,238,.05),rgba(13,17,27,.5));position:relative;overflow:hidden}
+  .batalla::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--magenta))}
+  .batalla .eyebrow{font-size:10.5px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .declarar input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:15px 16px;font-size:17px;outline:none;font-family:inherit}
+  .declarar input:focus{border-color:rgba(34,211,238,.5)}
+  .declarar input::placeholder{color:var(--faint)}
+  .gate{margin-top:14px}
+  .gate p{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .gate .opts{display:flex;gap:10px;flex-wrap:wrap}
+  .gbtn{flex:1;min-width:200px;text-align:left;cursor:pointer;border:1px solid var(--border);border-radius:12px;padding:13px 15px;background:rgba(255,255,255,.03);color:var(--text);font-family:inherit;transition:all .15s}
+  .gbtn:hover{border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.06)}
+  .gbtn b{display:block;font-size:14px;margin-bottom:3px}
+  .gbtn span{font-size:12px;color:var(--muted)}
+  .gbtn.antojo:hover{border-color:rgba(232,121,249,.45);background:rgba(232,121,249,.06)}
+  .activa .tipo{display:inline-block;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:14px}
+  .tipo.dolor{color:var(--cyan);border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.07)}
+  .tipo.antojo{color:var(--magenta);border:1px solid rgba(232,121,249,.4);background:rgba(232,121,249,.07)}
+  .activa .texto{font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.5px}
+  .activa.ganada .texto{color:var(--green)}
+  .activa .acciones{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+  .victoria{cursor:pointer;border:none;border-radius:12px;padding:13px 26px;font-size:15px;font-weight:600;font-family:inherit;color:#04060c;background:linear-gradient(90deg,var(--cyan),var(--green));transition:filter .15s}
+  .victoria:hover{filter:brightness(1.1)}
+  .cambiar{cursor:pointer;background:none;border:none;color:var(--faint);font-size:12.5px;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+  .cambiar:hover{color:var(--muted)}
+  .ganada-msg{display:flex;align-items:center;gap:10px;color:var(--green);font-size:15px;font-weight:600;margin-top:20px}
+  .ganada-msg .check{width:26px;height:26px;border-radius:50%;background:var(--green);color:#04060c;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+
+  .park{margin-top:18px;border:1px solid var(--border);border-radius:14px;padding:18px 20px;background:var(--panel)}
+  .park h2{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .park .sub{font-size:12px;color:var(--faint);margin-bottom:14px;line-height:1.5}
+  .park .addrow{display:flex;gap:8px;margin-bottom:14px}
+  .park input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 13px;font-size:13.5px;outline:none;font-family:inherit}
+  .park input:focus{border-color:rgba(232,121,249,.4)}
+  .park input::placeholder{color:var(--faint)}
+  .addbtn{cursor:pointer;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.03);color:var(--muted);padding:0 16px;font-size:18px;font-family:inherit;transition:all .15s}
+  .addbtn:hover{color:var(--magenta);border-color:rgba(232,121,249,.4)}
+  .pitem{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed rgba(255,255,255,.05);font-size:13.5px}
+  .pitem:last-child{border-bottom:none}
+  .pitem .dot{width:5px;height:5px;border-radius:50%;background:var(--faint);flex:none}
+  .pitem .t{flex:1;color:var(--text)}
+  .pitem .pa{cursor:pointer;background:none;border:none;font-family:ui-monospace,monospace;font-size:11px;color:var(--faint);transition:color .15s;padding:4px 6px;border-radius:6px}
+  .pitem .pa:hover{color:var(--cyan)}
+  .pitem .pa.del:hover{color:var(--red)}
+  .park .empty{font-size:13px;color:var(--faint);line-height:1.6;padding:6px 0}
+  #parkcount{font-size:11px;color:var(--faint);font-family:ui-monospace,monospace}
+
+  .bita{margin-top:18px}
+  .bita summary{cursor:pointer;list-style:none;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--faint);padding:6px 0;display:flex;align-items:center;gap:8px}
+  .bita summary::-webkit-details-marker{display:none}
+  .bita summary:hover{color:var(--muted)}
+  .bita .arrow{transition:transform .2s}
+  .bita[open] .arrow{transform:rotate(90deg)}
+  .bita ul{list-style:none;margin-top:8px}
+  .bita li{display:flex;gap:12px;padding:7px 2px;font-size:13px;border-bottom:1px dashed rgba(255,255,255,.05)}
+  .bita li:last-child{border-bottom:none}
+  .bita li .f{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--faint);flex:none;width:78px}
+  .bita li .v{color:var(--muted)}
+  .bita li .v.dolor::before{content:"🔧 ";color:var(--cyan)}
+  .bita li .v.antojo::before{content:"✨ ";color:var(--magenta)}
+  .bita .none{font-size:13px;color:var(--faint);padding:8px 0}
+
+  footer{margin-top:30px;display:flex;justify-content:center}
+  #reset{cursor:pointer;background:none;border:none;color:var(--faint);font-size:11.5px;font-family:inherit}
+  #reset:hover{color:var(--red)}
+  #loading{text-align:center;padding:80px 0;color:var(--muted);font-family:ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="core"></div>
+    <div class="brand">
+      <h1>EL CUARTEL</h1>
+      <div class="tag">una batalla · no veinte</div>
+    </div>
+    <div class="meta">
+      <div id="clock">—</div>
+      <div id="racha" class="zero">🔥 0 días de foco</div>
+    </div>
+  </header>
+
+  <div id="voz" hidden><span class="who">JARVIS</span><span id="voztext"></span></div>
+
+  <div id="loading">despertando el cuartel…</div>
+  <main id="app" hidden>
+    <section class="batalla" id="batalla"></section>
+
+    <section class="park">
+      <h2>El estacionamiento <span id="parkcount"></span></h2>
+      <p class="sub">Cuando te llegue la urgencia de empezar algo nuevo, déjalo aquí. No lo pierdes — pero hoy no lo persigues.</p>
+      <div class="addrow">
+        <input id="parkin" placeholder="Una idea, un antojo, algo que NO es la batalla de hoy…" maxlength="140">
+        <button class="addbtn" id="parkadd" title="Estacionar">+</button>
+      </div>
+      <div id="parklist"></div>
+    </section>
+
+    <details class="bita">
+      <summary><span class="arrow">▸</span> Lo que ya ganaste</summary>
+      <div id="bitalist"></div>
+    </details>
+
+    <footer><button id="reset">Reiniciar el cuartel</button></footer>
+  </main>
+</div>
+
+<script>
+const KEY='cuartel:v1';
+let S=null, pendingDeclare=null;
+const $=id=>document.getElementById(id);
+
+const d2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+d2(d.getMonth()+1)+'-'+d2(d.getDate());
+const today=()=>dstr(new Date());
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d);};
+
+function fresh(){return{fecha:today(),batalla:null,parking:[],racha:0,ultimaVictoria:null,bitacora:[]};}
+
+function load(){
+  try{const raw=localStorage.getItem(KEY); S=raw?JSON.parse(raw):null;}
+  catch(e){S=null;}
+  if(!S||typeof S!=='object'){S=fresh();}
+  S.parking=S.parking||[]; S.bitacora=S.bitacora||[]; S.racha=S.racha||0;
+  rollover();
+  save();
+  $('loading').hidden=true; $('app').hidden=false; $('voz').hidden=false;
+  render();
+}
+function rollover(){
+  const t=today();
+  if(S.fecha===t) return;
+  if(S.batalla && !S.batalla.ganada){ S._carried=true; }
+  else { S.batalla=null; }
+  S.fecha=t;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){console.warn('storage',e);}}
+
+function declarar(texto,tipo){
+  S.batalla={texto,tipo,creada:Date.now(),ganada:false}; S._carried=false; pendingDeclare=null;
+  save(); render(); jvSay('declarada');
+}
+function victoria(){
+  if(!S.batalla||S.batalla.ganada) return;
+  S.batalla.ganada=true;
+  const t=today();
+  if(S.ultimaVictoria!==t){ S.racha = (S.ultimaVictoria===yest())? S.racha+1 : 1; S.ultimaVictoria=t; }
+  S.bitacora.unshift({fecha:t,texto:S.batalla.texto,tipo:S.batalla.tipo});
+  if(S.bitacora.length>60) S.bitacora.length=60;
+  save(); render(); jvSay('victoria');
+}
+function cambiar(){
+  if(confirm('Cambiar de batalla a media jornada es dispersión, jefe.\n\n¿Seguro? (lo que sueltas se puede estacionar.)')){
+    if(S.batalla && !S.batalla.ganada){ S.parking.unshift(mkPark('(soltada) '+S.batalla.texto)); }
+    S.batalla=null; S._carried=false; save(); render(); jvSay('vacio');
+  }
+}
+const mkPark=t=>({id:Date.now()+''+Math.floor(Math.random()*1e4),texto:t,ts:Date.now()});
+function park(texto){ texto=texto.trim(); if(!texto)return; S.parking.unshift(mkPark(texto)); save(); render(); jvSay('parked'); }
+function quitarPark(id){ S.parking=S.parking.filter(p=>p.id!==id); save(); render(); }
+function subir(id){
+  const p=S.parking.find(x=>x.id===id); if(!p) return;
+  if(S.batalla && !S.batalla.ganada){ alert('Ya tienes batalla hoy, jefe. Una a la vez.\nTermínala (o suéltala) antes de subir otra.'); return; }
+  S.parking=S.parking.filter(x=>x.id!==id);
+  pendingDeclare=p.texto; save(); render();
+  setTimeout(()=>{const i=$('batinput'); if(i){i.value=p.texto;i.focus();}},30);
+}
+
+function render(){
+  const b=$('batalla');
+  if(!S.batalla){
+    const ph = pendingDeclare ? pendingDeclare : '';
+    b.className='batalla';
+    b.innerHTML=`
+      <div class="eyebrow">La batalla de hoy</div>
+      <div class="declarar">
+        <input id="batinput" placeholder="¿Qué vas a ganar hoy? Solo una cosa." maxlength="140" value="${esc(ph)}">
+        <div class="gate" id="gate" ${ph?'':'hidden'}>
+          <p>Antes de fijarla — sé honesto, jefe:</p>
+          <div class="opts">
+            <button class="gbtn dolor" id="gd"><b>Es dolor</b><span>Hay que hacerlo. Toca, aunque no emocione.</span></button>
+            <button class="gbtn antojo" id="ga"><b>Es antojo</b><span>Me emociona. Y está permitido si nada arde.</span></button>
+          </div>
+        </div>
+      </div>`;
+    const inp=$('batinput'), gate=$('gate');
+    const showGate=()=>{ if(inp.value.trim()){gate.hidden=false;} else {gate.hidden=true;} };
+    inp.addEventListener('input',showGate);
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&inp.value.trim()){ gate.hidden=false; $('gd').focus(); }});
+    $('gd').onclick=()=>{ if(inp.value.trim()) declarar(inp.value.trim(),'dolor'); };
+    $('ga').onclick=()=>{ if(inp.value.trim()) declarar(inp.value.trim(),'antojo'); };
+    if(ph) showGate();
+  } else {
+    const won=S.batalla.ganada;
+    b.className='batalla activa'+(won?' ganada':'');
+    b.innerHTML=`
+      <div class="eyebrow">${won?'Batalla de hoy — cerrada':(S._carried?'Batalla de ayer — sin cerrar':'La batalla de hoy')}</div>
+      <span class="tipo ${S.batalla.tipo}">${S.batalla.tipo==='dolor'?'🔧 Dolor':'✨ Antojo'}</span>
+      <div class="texto">${esc(S.batalla.texto)}</div>
+      ${ won
+        ? `<div class="ganada-msg"><span class="check">✓</span> Victoria. Pizarra limpia hasta mañana.</div>`
+        : `<div class="acciones">
+             <button class="victoria" id="vbtn">VICTORIA ✓</button>
+             <button class="cambiar" id="cbtn">soltar esta batalla</button>
+           </div>` }`;
+    if(!won){ $('vbtn').onclick=victoria; $('cbtn').onclick=cambiar; }
+  }
+
+  const list=$('parklist');
+  if(S.parking.length===0){
+    list.innerHTML=`<div class="empty">Vacío — por ahora. Cuando una idea te jale a media batalla, estaciónala aquí en vez de perseguirla.</div>`;
+  } else {
+    list.innerHTML=S.parking.map(p=>`
+      <div class="pitem">
+        <span class="dot"></span><span class="t">${esc(p.texto)}</span>
+        <button class="pa" data-up="${p.id}">↑ subir a batalla</button>
+        <button class="pa del" data-del="${p.id}">✕</button>
+      </div>`).join('');
+    list.querySelectorAll('[data-up]').forEach(x=>x.onclick=()=>subir(x.dataset.up));
+    list.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>quitarPark(x.dataset.del));
+  }
+  $('parkcount').textContent = S.parking.length ? S.parking.length+' en espera' : '';
+
+  const r=$('racha');
+  r.textContent='🔥 '+S.racha+(S.racha===1?' día de foco':' días de foco');
+  r.className = S.racha>0 ? '' : 'zero';
+
+  const bl=$('bitalist');
+  bl.innerHTML = S.bitacora.length
+    ? '<ul>'+S.bitacora.map(x=>`<li><span class="f">${x.fecha.slice(5)}</span><span class="v ${x.tipo}">${esc(x.texto)}</span></li>`).join('')+'</ul>'
+    : '<div class="none">Aún nada. La primera victoria empieza la racha.</div>';
+
+  jvContext();
+}
+
+const LINES={
+  vacio:["Pizarra limpia, jefe. ¿Cuál es la batalla de hoy? Una — no tres.",
+         "Sin batalla declarada. El día sin foco se dispersa solito.",
+         "Cuartel listo. Declara UNA cosa y te quitas de encima al de las catorce pestañas."],
+  carried:["Ayer no cerraste esta batalla. Hoy la terminas antes de abrir otra.",
+           "Esta batalla viene de ayer, jefe. No se abre frente nuevo hasta cerrar el viejo."],
+  dolor:["Dolor declarado. Bien — lo difícil primero, lo demás después.",
+         "Batalla de dolor. Esto hay que hacerlo. Cabeza abajo y a darle."],
+  antojo:["Antojo honesto, y permitido: si nada está en riesgo, construye por gusto.",
+          "Antojo declarado. La cláusula del dueño aplica — disfrútalo sin culpa."],
+  parkedFew:["Estacionado. Lo viste y no lo perseguiste. Eso es el músculo entrenándose.",
+             "Anotado. Vive ahí hasta que sea su turno — no el tuyo de hoy."],
+  parkedMany:["Varios antojos en el estacionamiento ya. Buena señal: los capturaste sin dispersarte.",
+              "El estacionamiento se llena y la batalla sigue en pie. Así se ve no inflar, jefe."],
+  victoria:["Victoria. Una batalla, ganada limpia. Mañana, otra.",
+            "Cerrada. Esto es exactamente lo contrario de dispersarse.",
+            "Hecho. La racha no miente: foco repetido es identidad."],
+  rachaHigh:["Racha larga ya. Esto dejó de ser suerte — es cómo trabajas.",
+             "Varios días seguidos con foco. Top 2 de Workana no salió de la dispersión, ¿verdad?"]
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function jvSay(kind){
+  let line;
+  if(kind==='victoria'){ line = S.racha>=5? pick(LINES.rachaHigh) : pick(LINES.victoria); }
+  else if(kind==='declarada'){ line = S.batalla.tipo==='dolor'?pick(LINES.dolor):pick(LINES.antojo); }
+  else if(kind==='parked'){ line = S.parking.length>=4?pick(LINES.parkedMany):pick(LINES.parkedFew); }
+  else if(kind==='vacio'){ line = pick(LINES.vacio); }
+  if(line) setVoz(line);
+}
+function jvContext(){
+  if($('voztext').textContent) return;
+  let line;
+  if(S.batalla && !S.batalla.ganada){ line = S._carried?pick(LINES.carried):(S.batalla.tipo==='dolor'?pick(LINES.dolor):pick(LINES.antojo)); }
+  else if(S.batalla && S.batalla.ganada){ line = S.racha>=5?pick(LINES.rachaHigh):pick(LINES.victoria); }
+  else { line = pick(LINES.vacio); }
+  setVoz(line);
+}
+function setVoz(t){ $('voztext').textContent=t; const v=$('voz'); v.style.animation='none'; void v.offsetWidth; v.style.animation='rise .4s ease'; }
+
+function esc(s){return (s+'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+$('parkadd').onclick=()=>{const i=$('parkin');park(i.value);i.value='';i.focus();};
+$('parkin').addEventListener('keydown',e=>{if(e.key==='Enter'){park(e.target.value);e.target.value='';}});
+$('reset').onclick=()=>{ if(confirm('Esto borra batalla, estacionamiento, racha y bitácora. ¿Seguro, jefe?')){ S=fresh(); save(); $('voztext').textContent=''; render(); } };
+
+function tick(){const n=new Date();$('clock').textContent=n.toLocaleString('es-MX',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+tick();setInterval(tick,1000*20);
+
+load();
+</script>
+</body>
+</html>
